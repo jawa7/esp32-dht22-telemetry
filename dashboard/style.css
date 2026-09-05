@@ -1,0 +1,57 @@
+:root {
+  color-scheme: dark;
+  --bg: var(--tg-theme-bg-color, #0c1120);
+  --surface: var(--tg-theme-secondary-bg-color, #151d31);
+  --text: var(--tg-theme-text-color, #f3f6ff);
+  --muted: var(--tg-theme-hint-color, #93a1bd);
+  --button: var(--tg-theme-button-color, #5d8dff);
+  --button-text: var(--tg-theme-button-text-color, #ffffff);
+  --line: color-mix(in srgb, var(--muted) 18%, transparent);
+  --warm: #ff9d66;
+  --cool: #67c8ff;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(circle at 25% -10%, #263b70 0, transparent 38%), var(--bg); color: var(--text); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+.app-shell { width: min(100%, 760px); margin: 0 auto; padding: 24px 16px 44px; }
+.login-card, .chart-card, .updated-card, .metric { background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--line); border-radius: 22px; }
+.login-card { max-width: 430px; margin: 9vh auto; padding: 30px; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 7px; font-size: clamp(1.75rem, 5vw, 2.35rem); letter-spacing: -0.04em; }
+h2 { margin-bottom: 0; font-size: 1.2rem; }
+.eyebrow { margin-bottom: 8px; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .13em; }
+.intro { color: var(--muted); line-height: 1.5; }
+form { display: grid; gap: 16px; margin-top: 28px; }
+label { display: grid; gap: 7px; color: var(--muted); font-size: .86rem; }
+input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 13px; color: var(--text); background: color-mix(in srgb, var(--bg) 65%, transparent); outline: none; }
+input:focus { border-color: var(--button); }
+button[type="submit"] { border: 0; border-radius: 12px; padding: 14px; font-weight: 750; color: var(--button-text); background: var(--button); }
+button:disabled { opacity: .65; cursor: wait; }
+.error { min-height: 1.2em; margin: 0; color: #ff9b9b; font-size: .86rem; }
+.topbar, .chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.topbar { margin: 7px 2px 12px; }
+.quiet-button { border: 0; border-radius: 10px; padding: 9px 11px; color: var(--muted); background: transparent; }
+.status { min-height: 1.3em; margin: 0 2px 18px; color: var(--muted); font-size: .86rem; }
+.status.error { color: #ff9b9b; }
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.metric { min-height: 150px; padding: 20px; }
+.metric p, .updated-card span { color: var(--muted); font-size: .83rem; }
+.metric strong { display: flex; align-items: baseline; gap: 5px; margin-top: 22px; font-size: clamp(2.2rem, 8vw, 3.75rem); letter-spacing: -.07em; }
+.metric small { font-size: .35em; letter-spacing: 0; }
+.temperature strong { color: var(--warm); }
+.humidity strong { color: var(--cool); }
+.updated-card { display: flex; justify-content: space-between; gap: 12px; margin: 12px 0; padding: 15px 17px; }
+.updated-card strong { text-align: right; font-size: .88rem; }
+.chart-card { margin-top: 12px; padding: 20px; overflow: hidden; }
+.range { color: var(--muted); font-size: .82rem; }
+.chart { display: block; width: 100%; height: auto; margin-top: 18px; overflow: visible; }
+.chart-grid { stroke: var(--line); stroke-width: 1; }
+.chart-line-temperature, .chart-line-humidity { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; }
+.chart-line-temperature { stroke: var(--warm); }
+.chart-line-humidity { stroke: var(--cool); }
+.chart-label { fill: var(--muted); font-size: 12px; }
+.chart-empty { fill: var(--muted); font-size: 14px; text-anchor: middle; }
+@media (max-width: 420px) { .app-shell { padding: 16px 12px 28px; } .login-card { padding: 24px 20px; } .metric { padding: 16px; min-height: 132px; } .chart-card { padding: 16px; } }

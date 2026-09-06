@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "private": {
+      "v1": {
+        "sensors": {
+          "$sensorId": {
+            "current": {
+              ".read": "auth != null && auth.uid === 'REPLACE_WITH_OWNER_UID'",
+              ".write": "auth != null && auth.uid === 'REPLACE_WITH_GATEWAY_UID' && $sensorId === 'sensor-01'",
+              ".validate": "newData.hasChildren(['eventId', 'receivedAtUtc', 'temperatureC', 'humidityPercent'])",
+              "eventId": { ".validate": "newData.isString()" },
+              "receivedAtUtc": { ".validate": "newData.isNumber()" },
+              "temperatureC": { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 85" },
+              "humidityPercent": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+              "$other": { ".validate": false }
+            },
+            "events": {
+              ".read": "auth != null && auth.uid === 'REPLACE_WITH_OWNER_UID'",
+              ".indexOn": ["receivedAtUtc"],
+              "$eventId": {
+                ".write": "auth != null && auth.uid === 'REPLACE_WITH_GATEWAY_UID' && $sensorId === 'sensor-01'",
+                ".validate": "newData.hasChildren(['receivedAtUtc', 'temperatureC', 'humidityPercent'])",
+                "receivedAtUtc": { ".validate": "newData.isNumber()" },
+                "temperatureC": { ".validate": "newData.isNumber() && newData.val() >= -40 && newData.val() <= 85" },
+                "humidityPercent": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100" },
+                "$other": { ".validate": false }
+              }
+            }
+          }
+        }
+      }
+    },
+    "$other": { ".read": false, ".write": false }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "home-telemetry-telegram-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

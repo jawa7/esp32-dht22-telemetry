@@ -7,6 +7,10 @@ system. It contains three independent PlatformIO targets:
 - `sensor-node`: battery-friendly DHT22 sender using ESP-NOW and deep sleep;
 - `gateway`: always-on ESP-NOW receiver, ready for a later Firebase publisher.
 
+The private Firebase Dashboard lives in `dashboard/`. It is published from
+`master` to GitHub Pages by `.github/workflows/deploy-dashboard.yml`; the
+Telegram Mini App launcher is in `telegram-bot/`.
+
 ## Local configuration
 
 Copy `include/private_config.example.h` to `include/private_config.h`. The real

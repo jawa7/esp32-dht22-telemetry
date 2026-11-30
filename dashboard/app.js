@@ -28,6 +28,56 @@ const elements = {
   humidityRange: document.querySelector("#humidity-range")
 };
 
+const TEXT = {
+  ru: {
+    title: "Климат дома", intro: "Войди, чтобы посмотреть защищённые показания датчика.", password: "Пароль",
+    login: "Войти", logout: "Выйти", connecting: "Подключение к Firebase…", current: "Текущие показатели",
+    temperature: "Температура", humidity: "Влажность", lastReading: "Последнее измерение", noData: "Нет данных",
+    last24: "ПОСЛЕДНИЕ 24 ЧАСА", tempChart: "График температуры", humChart: "График влажности",
+    badCredentials: "Неверный email или пароль.", loginFailed: "Не удалось войти. Попробуй ещё раз.",
+    connectingReadings: "Подключение к показаниям…", noReadingYet: "Датчик ещё не прислал измерение.",
+    stale: "Данные устарели: проверь Sensor Node или Gateway.", live: "Данные поступают из Firebase.",
+    denied: "Нет доступа к данным этого пользователя.", readFailed: "Не удалось прочитать Firebase. Повтор будет выполнен автоматически.",
+    noReadings24: "Пока нет измерений за 24 часа", ago24: "24 ч назад", now: "Сейчас"
+  },
+  en: {
+    title: "Home climate", intro: "Sign in to see the protected sensor readings.", password: "Password",
+    login: "Sign in", logout: "Sign out", connecting: "Connecting to Firebase…", current: "Current readings",
+    temperature: "Temperature", humidity: "Humidity", lastReading: "Last reading", noData: "No data",
+    last24: "LAST 24 HOURS", tempChart: "Temperature chart", humChart: "Humidity chart",
+    badCredentials: "Wrong email or password.", loginFailed: "Could not sign in. Please try again.",
+    connectingReadings: "Connecting to readings…", noReadingYet: "The sensor has not sent a reading yet.",
+    stale: "Data is stale: check the Sensor Node or the Gateway.", live: "Data is coming in from Firebase.",
+    denied: "This user has no access to the data.", readFailed: "Could not read Firebase. It will retry automatically.",
+    noReadings24: "No readings in the last 24 hours", ago24: "24 h ago", now: "Now"
+  }
+};
+const LOCALE = { ru: "ru-RU", en: "en-GB" };
+let lang = readSavedLang() || (navigator.language?.startsWith("ru") ? "ru" : "en");
+const t = (key) => TEXT[lang][key];
+
+function readSavedLang() {
+  try { const saved = localStorage.getItem("lang"); return saved in TEXT ? saved : null; } catch { return null; }
+}
+
+function applyLanguage() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => el.setAttribute("aria-label", t(el.dataset.i18nAria)));
+  const langButton = document.querySelector("#lang-button");
+  langButton.textContent = lang === "ru" ? "EN" : "RU";
+  langButton.setAttribute("aria-label", lang === "ru" ? "Switch to English" : "Переключить на русский");
+}
+
+document.querySelector("#lang-button").addEventListener("click", () => {
+  lang = lang === "ru" ? "en" : "ru";
+  try { localStorage.setItem("lang", lang); } catch {}
+  applyLanguage();
+  // ponytail: re-subscribing re-renders every dynamic string from the cached snapshot
+  if (auth.currentUser) subscribeToTelemetry();
+});
+applyLanguage();
+
 let stopCurrentListener = null;
 let stopHistoryListener = null;
 
@@ -44,8 +94,8 @@ elements.form.addEventListener("submit", async (event) => {
     await signInWithEmailAndPassword(auth, elements.email.value.trim(), elements.password.value);
   } catch (error) {
     elements.loginError.textContent = error.code === "auth/invalid-credential"
-      ? "Неверный email или пароль."
-      : "Не удалось войти. Попробуй ещё раз.";
+      ? t("badCredentials")
+      : t("loginFailed");
   } finally {
     elements.loginButton.disabled = false;
   }
@@ -68,7 +118,7 @@ onAuthStateChanged(auth, (user) => {
 
 function subscribeToTelemetry() {
   stopListeners();
-  setStatus("Подключение к показаниям…");
+  setStatus(t("connectingReadings"));
   const basePath = `private/v1/sensors/${SENSOR_ID}`;
 
   stopCurrentListener = onValue(ref(database, `${basePath}/current`), (snapshot) => {
@@ -76,15 +126,15 @@ function subscribeToTelemetry() {
     if (!reading) {
       elements.temperature.textContent = "—";
       elements.humidity.textContent = "—";
-      elements.updated.textContent = "Нет данных";
-      setStatus("Датчик ещё не прислал измерение.");
+      elements.updated.textContent = t("noData");
+      setStatus(t("noReadingYet"));
       return;
     }
     elements.temperature.textContent = number(reading.temperatureC);
     elements.humidity.textContent = number(reading.humidityPercent);
     elements.updated.textContent = formatDate(reading.receivedAtUtc);
     const age = Date.now() - Number(reading.receivedAtUtc);
-    setStatus(age > 30 * 60 * 1000 ? "Данные устарели: проверь Sensor Node или Gateway." : "Данные поступают из Firebase.", age > 30 * 60 * 1000);
+    setStatus(age > 30 * 60 * 1000 ? t("stale") : t("live"), age > 30 * 60 * 1000);
   }, handleReadError);
 
   const historyQuery = query(
@@ -112,7 +162,7 @@ function stopListeners() {
 }
 
 function handleReadError(error) {
-  setStatus(error.code === "PERMISSION_DENIED" ? "Нет доступа к данным этого пользователя." : "Не удалось прочитать Firebase. Повтор будет выполнен автоматически.", true);
+  setStatus(error.code === "PERMISSION_DENIED" ? t("denied") : t("readFailed"), true);
 }
 
 function renderChart(svg, range, readings, field, kind) {
@@ -121,8 +171,8 @@ function renderChart(svg, range, readings, field, kind) {
     .filter((point) => Number.isFinite(point.time) && Number.isFinite(point.value));
 
   if (!points.length) {
-    range.textContent = "Нет данных";
-    svg.innerHTML = '<text class="chart-empty" x="360" y="112">Пока нет измерений за 24 часа</text>';
+    range.textContent = t("noData");
+    svg.innerHTML = `<text class="chart-empty" x="360" y="112">${t("noReadings24")}</text>`;
     return;
   }
 
@@ -145,8 +195,8 @@ function renderChart(svg, range, readings, field, kind) {
     <line class="chart-grid" x1="28" y1="97" x2="692" y2="97" />
     <line class="chart-grid" x1="28" y1="176" x2="692" y2="176" />
     <polyline class="${className}" points="${polyline}" />
-    <text class="chart-label" x="28" y="205">24 ч назад</text>
-    <text class="chart-label" x="648" y="205">Сейчас</text>`;
+    <text class="chart-label" x="28" y="205">${t("ago24")}</text>
+    <text class="chart-label" x="648" y="205">${t("now")}</text>`;
 }
 
 function setStatus(message, isError = false) {
@@ -155,9 +205,9 @@ function setStatus(message, isError = false) {
 }
 
 function number(value) {
-  return Number(value).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+  return Number(value).toLocaleString(LOCALE[lang], { maximumFractionDigits: 1 });
 }
 
 function formatDate(timestamp) {
-  return new Intl.DateTimeFormat("ru-RU", { dateStyle: "medium", timeStyle: "short" }).format(new Date(Number(timestamp)));
+  return new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "medium", timeStyle: "short" }).format(new Date(Number(timestamp)));
 }

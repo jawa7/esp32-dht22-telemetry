@@ -4,27 +4,28 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0c1120" />
-    <title>Климат дома</title>
+    <title data-i18n="title">Климат дома</title>
     <link rel="stylesheet" href="style.css" />
     <script src="https://telegram.org/js/telegram-web-app.js?56"></script>
   </head>
   <body>
     <main class="app-shell">
+      <button id="lang-button" class="quiet-button lang-switch" type="button" aria-label="Switch language">EN</button>
       <section id="login-view" class="login-card" aria-labelledby="login-title">
         <p class="eyebrow">ESP32 · DHT22</p>
-        <h1 id="login-title">Климат дома</h1>
-        <p class="intro">Войди, чтобы посмотреть защищённые показания датчика.</p>
+        <h1 id="login-title" data-i18n="title">Климат дома</h1>
+        <p class="intro" data-i18n="intro">Войди, чтобы посмотреть защищённые показания датчика.</p>
         <form id="login-form">
           <label>
             Email
             <input id="email" type="email" autocomplete="username" required />
           </label>
           <label>
-            Пароль
+            <span data-i18n="password">Пароль</span>
             <input id="password" type="password" autocomplete="current-password" required />
           </label>
           <p id="login-error" class="error" role="alert"></p>
-          <button id="login-button" type="submit">Войти</button>
+          <button id="login-button" type="submit" data-i18n="login">Войти</button>
         </form>
       </section>
 
@@ -32,49 +33,49 @@
         <header class="topbar">
           <div>
             <p class="eyebrow">SENSOR-01</p>
-            <h1>Климат дома</h1>
+            <h1 data-i18n="title">Климат дома</h1>
           </div>
-          <button id="logout-button" class="quiet-button" type="button">Выйти</button>
+          <button id="logout-button" class="quiet-button" type="button" data-i18n="logout">Выйти</button>
         </header>
 
-        <p id="connection-status" class="status">Подключение к Firebase…</p>
+        <p id="connection-status" class="status" data-i18n="connecting">Подключение к Firebase…</p>
 
-        <section class="metrics" aria-label="Текущие показатели">
+        <section class="metrics" data-i18n-aria="current" aria-label="Текущие показатели">
           <article class="metric temperature">
-            <p>Температура</p>
+            <p data-i18n="temperature">Температура</p>
             <strong><span id="temperature-value">—</span><small>°C</small></strong>
           </article>
           <article class="metric humidity">
-            <p>Влажность</p>
+            <p data-i18n="humidity">Влажность</p>
             <strong><span id="humidity-value">—</span><small>%</small></strong>
           </article>
         </section>
 
         <section class="updated-card">
-          <span>Последнее измерение</span>
-          <strong id="last-updated">Нет данных</strong>
+          <span data-i18n="lastReading">Последнее измерение</span>
+          <strong id="last-updated" data-i18n="noData">Нет данных</strong>
         </section>
 
         <section class="chart-card">
           <div class="chart-heading">
             <div>
-              <p class="eyebrow">ПОСЛЕДНИЕ 24 ЧАСА</p>
-              <h2>Температура</h2>
+              <p class="eyebrow" data-i18n="last24">ПОСЛЕДНИЕ 24 ЧАСА</p>
+              <h2 data-i18n="temperature">Температура</h2>
             </div>
             <span id="temperature-range" class="range">—</span>
           </div>
-          <svg id="temperature-chart" class="chart" viewBox="0 0 720 220" role="img" aria-label="График температуры"></svg>
+          <svg id="temperature-chart" class="chart" viewBox="0 0 720 220" role="img" data-i18n-aria="tempChart" aria-label="График температуры"></svg>
         </section>
 
         <section class="chart-card">
           <div class="chart-heading">
             <div>
-              <p class="eyebrow">ПОСЛЕДНИЕ 24 ЧАСА</p>
-              <h2>Влажность</h2>
+              <p class="eyebrow" data-i18n="last24">ПОСЛЕДНИЕ 24 ЧАСА</p>
+              <h2 data-i18n="humidity">Влажность</h2>
             </div>
             <span id="humidity-range" class="range">—</span>
           </div>
-          <svg id="humidity-chart" class="chart" viewBox="0 0 720 220" role="img" aria-label="График влажности"></svg>
+          <svg id="humidity-chart" class="chart" viewBox="0 0 720 220" role="img" data-i18n-aria="humChart" aria-label="График влажности"></svg>
         </section>
       </section>
     </main>
